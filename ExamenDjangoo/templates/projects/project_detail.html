@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+{% block title %}{{ project.name }} - ESMT{% endblock %}
+{% block nav_projects %}active{% endblock %}
+{% block page_title %}
+<span class="text-muted fw-400 me-2" style="font-size:0.9rem;">
+    <a href="{% url 'projects:list' %}" class="text-decoration-none text-muted">Projets</a> /
+</span>
+{{ project.name }}
+{% endblock %}
+
+{% block topbar_actions %}
+{% if is_creator %}
+<a href="{% url 'tasks:create' project.pk %}" class="btn btn-sm btn-mint rounded-pill me-1">
+    <i class="bi bi-plus-lg me-1"></i> Ajouter Tâche
+</a>
+<a href="{% url 'projects:update' project.pk %}" class="btn btn-sm btn-outline-secondary rounded-pill me-1">
+    <i class="bi bi-pencil me-1"></i> Modifier
+</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<!-- Project Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-value">{{ task_counts.total }}</div>
+            <div class="stat-label">Total</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center" style="background:#f8f9fa;">
+            <div class="stat-value text-secondary">{{ task_counts.todo }}</div>
+            <div class="stat-label">À faire</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center" style="background:#e7f3ff;">
+            <div class="stat-value text-primary">{{ task_counts.inprogress }}</div>
+            <div class="stat-label">En cours</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center" style="background:var(--mint-light);">
+            <div class="stat-value text-success">{{ task_counts.done }}</div>
+            <div class="stat-label">Terminées</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Tasks Table -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="d-flex align-items-center justify-content-between p-3 border-bottom">
+                    <h6 class="fw-700 mb-0"><i class="bi bi-list-task me-2 text-muted"></i>Tâches du projet</h6>
+                    <!-- Filters -->
+                    <form method="get" class="d-flex gap-2">
+                        <select name="status" class="form-select form-select-sm" style="width:auto;"
+                            onchange="this.form.submit()">
+                            <option value="">Tous statuts</option>
+                            <option value="todo" {% if status_filter == 'todo' %}selected{% endif %}>À faire</option>
+                            <option value="inprogress" {% if status_filter == 'inprogress' %}selected{% endif %}>En cours
+                            </option>
+                            <option value="done" {% if status_filter == 'done' %}selected{% endif %}>Terminé</option>
+                        </select>
+                        <select name="user" class="form-select form-select-sm" style="width:auto;"
+                            onchange="this.form.submit()">
+                            <option value="">Tous membres</option>
+                            {% for member in members %}
+                            <option value="{{ member.id }}" {% if user_filter == member.id|stringformat:"s" %}selected{% endif %}>
+                                {{ member.get_full_name|default:member.username }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                </div>
+
+                {% if tasks %}
+                <div class="table-responsive">
+                    <table class="table table-esmt mb-0">
+                        <thead>
+                            <tr>
+                                <th>Titre</th>
+                                <th>Assigné à</th>
+                                <th>Date limite</th>
+                                <th>Statut</th>
+                                {% if is_creator %}<th>Actions</th>{% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for task in tasks %}
+                            <tr>
+                                <td>
+                                    <div class="fw-600" style="font-size:0.88rem;">{{ task.title }}</div>
+                                    {% if task.description %}
+                                    <div class="text-muted" style="font-size:0.75rem;">{{ task.description|truncatechars:50 }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if task.assigned_to %}
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div
+                                            style="width:28px;height:28px;border-radius:50%;background:var(--mint);display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;color:var(--navy);">
+                                            {{ task.assigned_to.first_name|first|upper }}{{ task.assigned_to.last_name|first|upper }}
+                                        </div>
+                                        <div>
+                                            <div style="font-size:0.8rem;">{{ task.assigned_to.get_full_name|default:task.assigned_to.username }}</div>
+                                            <div>
+                                                {% if task.assigned_to.is_teacher %}
+                                                <span class="badge bg-warning text-dark"
+                                                    style="font-size:0.62rem;">Prof</span>
+                                                {% else %}
+                                                <span class="badge bg-primary"
+                                                    style="font-size:0.62rem;">Étudiant</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% else %}
+                                    <span class="text-muted" style="font-size:0.8rem;">— Non assigné</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span
+                                        class="badge-deadline {% if task.is_overdue %}badge-overdue{% elif task.status == 'done' %}badge-ok{% else %}badge-soon{% endif %}"
+                                        style="font-size:0.75rem;">
+                                        {{ task.deadline|date:"d/m/Y" }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if is_creator or task.assigned_to == request.user %}
+                                    <form method="post" action="{% url 'tasks:update_status' task.pk %}">
+                                        {% csrf_token %}
+                                        <select name="status" class="form-select form-select-sm"
+                                            style="width:120px;font-size:0.78rem;" onchange="this.form.submit()">
+                                            <option value="todo" {% if task.status == 'todo' %}selected{% endif %}>À faire
+                                            </option>
+                                            <option value="inprogress" {% if task.status == 'inprogress' %}selected{% endif %}>En cours</option>
+                                            <option value="done" {% if task.status == 'done' %}selected{% endif %}>Terminé
+                                            </option>
+                                        </select>
+                                    </form>
+                                    {% else %}
+                                    <span class="badge bg-{{ task.get_status_color }} rounded-pill"
+                                        style="font-size:0.75rem;">{{ task.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                                {% if is_creator %}
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <a href="{% url 'tasks:update' task.pk %}" class="btn btn-sm btn-light"
+                                            title="Modifier">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a href="{% url 'tasks:delete' task.pk %}"
+                                            class="btn btn-sm btn-light text-danger" title="Supprimer">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                                {% endif %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-inbox text-muted" style="font-size:2rem;"></i>
+                    <p class="text-muted mt-2 mb-0" style="font-size:0.85rem;">Aucune tâche pour ce projet</p>
+                    {% if is_creator %}
+                    <a href="{% url 'tasks:create' project.pk %}" class="btn btn-sm btn-mint mt-2">
+                        <i class="bi bi-plus-lg me-1"></i>Ajouter une tâche
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar: Members + Info -->
+    <div class="col-lg-4">
+        <!-- Project Info -->
+        <div class="card p-4 mb-3">
+            <h6 class="fw-700 mb-3"><i class="bi bi-info-circle me-2 text-muted"></i>Informations</h6>
+            <div class="mb-2" style="font-size:0.85rem;">
+                <span class="text-muted">Créé par :</span>
+                <strong class="ms-1">{{ project.creator.get_full_name|default:project.creator.username }}</strong>
+                {% if project.creator.is_teacher %}
+                <span class="badge bg-warning text-dark ms-1" style="font-size:0.62rem;">Prof</span>
+                {% endif %}
+            </div>
+            <div style="font-size:0.85rem;">
+                <span class="text-muted">Date :</span>
+                <strong class="ms-1">{{ project.created_at|date:"d/m/Y" }}</strong>
+            </div>
+            {% if project.description %}
+            <hr class="my-2">
+            <p class="text-muted mb-0" style="font-size:0.82rem;">{{ project.description }}</p>
+            {% endif %}
+        </div>
+
+        <!-- Members -->
+        <div class="card p-4">
+            <h6 class="fw-700 mb-3"><i class="bi bi-people me-2 text-muted"></i>Membres ({{ members|length }})</h6>
+            {% for member in members %}
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="d-flex align-items-center gap-2">
+                    <div
+                        style="width:32px;height:32px;border-radius:50%;background:var(--mint-light);display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;color:var(--navy);">
+                        {{ member.first_name|first|upper }}{{ member.last_name|first|upper }}
+                    </div>
+                    <div>
+                        <div style="font-size:0.82rem;font-weight:600;">{{ member.get_full_name|default:member.username }}</div>
+                        <div>
+                            {% if member.is_teacher %}
+                            <span class="badge bg-warning text-dark" style="font-size:0.62rem;"><i
+                                    class="bi bi-mortarboard"></i> Professeur</span>
+                            {% else %}
+                            <span class="badge bg-primary" style="font-size:0.62rem;"><i class="bi bi-person-badge"></i>
+                                Étudiant</span>
+                            {% endif %}
+                            {% if member == project.creator %}
+                            <span class="badge bg-success ms-1" style="font-size:0.62rem;">Créateur</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% if is_creator and member != project.creator %}
+                <form method="post" action="{% url 'projects:remove_member' project.pk member.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Retirer"
+                        onclick="return confirm('Retirer {{ member.get_full_name|default:member.username }} ')">
+                        <i class="bi bi-x-circle"></i>
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            {% if is_creator %}
+            <hr class="my-3">
+            <div class="fw-600 mb-2" style="font-size:0.82rem;"><i class="bi bi-person-plus me-1 text-muted"></i>Ajouter
+                un membre</div>
+            <form method="post" action="{% url 'projects:add_member' project.pk %}">
+                {% csrf_token %}
+                {{ add_member_form.user }}
+                <button type="submit" class="btn btn-sm btn-mint w-100 mt-2">
+                    <i class="bi bi-plus-lg me-1"></i>Ajouter
+                </button>
+            </form>
+            {% endif %}
+        </div>
+
+        {% if is_creator %}
+        <div class="mt-3">
+            <a href="{% url 'projects:delete' project.pk %}" class="btn btn-sm btn-outline-danger w-100">
+                <i class="bi bi-trash me-1"></i>Supprimer le projet
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

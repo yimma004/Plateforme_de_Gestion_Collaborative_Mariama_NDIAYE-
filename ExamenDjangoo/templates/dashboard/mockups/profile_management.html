@@ -1,0 +1,92 @@
+﻿{% extends "dashboard/mockups/base_mockup.html" %}
+{% block title %}Mockup 2 - Gestion Profil{% endblock %}
+{% block extra_css %}
+<style>
+    .layout {
+        display: grid;
+        grid-template-columns: 250px 1fr;
+        height: 100%;
+    }
+
+    .sidebar {
+        background: #e3d2bf;
+        padding: 22px 14px;
+        border-right: 1px solid rgba(74, 52, 38, 0.12);
+    }
+
+    .nav-item {
+        padding: 12px;
+        border-radius: 12px;
+        margin-bottom: 8px;
+        color: #5a4130;
+        font-weight: 500;
+    }
+
+    .nav-item.active {
+        background: #fbf7f1;
+        box-shadow: var(--soft-shadow);
+    }
+
+    .content {
+        padding: 26px;
+    }
+
+    .avatar-circle {
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        background: linear-gradient(145deg, #d8c3a5, #f7efe4);
+        display: grid;
+        place-items: center;
+        font-size: 42px;
+        color: #6d4f3a;
+        box-shadow: var(--soft-shadow);
+    }
+</style>
+{% endblock %}
+{% block mockup %}
+<div class="layout">
+    <aside class="sidebar">
+        <div class="logo mb-4"><span class="logo-mark">E</span>ESMT</div>
+        <div class="nav-item"><i class="bi bi-grid me-2"></i>Dashboard</div>
+        <div class="nav-item"><i class="bi bi-folder me-2"></i>Projets</div>
+        <div class="nav-item"><i class="bi bi-list-task me-2"></i>TÃ¢ches</div>
+        <div class="nav-item"><i class="bi bi-graph-up me-2"></i>Stats</div>
+        <div class="nav-item active"><i class="bi bi-person me-2"></i>Profil</div>
+    </aside>
+    <main class="content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="mb-0">Gestion Profil</h3>
+            <div class="d-flex gap-2">
+                <input class="search-box" placeholder="Recherche globale...">
+                <button class="btn glass"><i class="bi bi-bell"></i></button>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-4">
+                <div class="glass p-4 text-center h-100">
+                    <div class="avatar-circle mx-auto mb-3">PJ</div>
+                    <h5 class="mb-1">Preview Avatar</h5>
+                    <p class="text-muted">Photo Ã©ditable</p>
+                    <button class="btn btn-sm btn-outline-secondary">Modifier Photo</button>
+                </div>
+            </div>
+            <div class="col-8">
+                <div class="glass p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6"><label>Nom</label><input class="form-control" value="Jibril"></div>
+                        <div class="col-md-6"><label>PrÃ©nom</label><input class="form-control" value="Binth"></div>
+                        <div class="col-12"><label>Email</label><input class="form-control" value="pj@esmt.sn"></div>
+                        <div class="col-12"><label>Mot de passe</label><input class="form-control" type="password" value="password"></div>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button class="btn btn-primary">Update Profil</button>
+                        <button class="btn btn-outline-secondary">Update Mot de passe</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}
+

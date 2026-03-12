@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Conversation - ESMT{% endblock %}
+{% block page_title %}💬 Conversation{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <!-- List des conversations (collapsible) -->
+    <div class="col-md-4 d-none d-md-block">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h6 class="mb-0">
+                    <a href="{% url 'messaging:inbox' %}" class="btn btn-sm btn-light">
+                        <i class="bi bi-arrow-left"></i>
+                    </a>
+                    Conversations
+                </h6>
+            </div>
+            <div class="list-group list-group-flush" style="max-height: 600px; overflow-y: auto;">
+                {% regroup conversations by id as convs %}
+                {% for conv_id, _ in convs %}
+                    <!-- Afficher les conversations... -->
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat area -->
+    <div class="col-md-8">
+        <div class="card d-flex flex-column" style="height: 600px;">
+            <!-- Header -->
+            <div class="card-header bg-light border-bottom">
+                <h6 class="mb-0">
+                    <i class="bi bi-person-circle"></i>
+                    {{ other_participant.get_full_name|default:other_participant.username }}
+                    <small class="text-muted">({{ other_participant.role|title }})</small>
+                </h6>
+            </div>
+
+            <!-- Messages -->
+            <div class="card-body" style="flex: 1; overflow-y: auto; background: #f9f9f9;">
+                {% for message in messages %}
+                <div class="mb-3">
+                    <div class="d-flex {% if message.sender == user %}justify-content-end{% endif %}">
+                        <div class="{% if message.sender == user %}bg-mint text-white{% else %}bg-white border{% endif %}"
+                             style="padding: 0.75rem 1rem; border-radius: 10px; max-width: 70%;">
+                            <p class="mb-1">{{ message.content }}</p>
+                            {% if message.attachment %}
+                            <div class="mt-2">
+                                <a href="{{ message.attachment.url }}" class="btn btn-sm btn-outline-light" target="_blank">
+                                    <i class="bi bi-download"></i> {{ message.attachment.name|truncatechars:30 }}
+                                </a>
+                            </div>
+                            {% endif %}
+                            <small style="opacity: 0.7;">
+                                {{ message.time_since_sent }}
+                                {% if message.sender != user and message.is_read %}
+                                <i class="bi bi-check-all"></i>
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center text-muted py-5">
+                    <p>Aucun message pour le moment...</p>
+                    <small>Écrivez votre premier message!</small>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Form envoi -->
+            <div class="card-footer border-top bg-white">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="input-group">
+                        <textarea name="content" class="form-control" placeholder="Écrivez un message..." 
+                                  rows="2" required></textarea>
+                        <input type="file" name="attachment" class="form-control" id="attachment" 
+                               style="display: none;">
+                        <label for="attachment" class="btn btn-outline-secondary" title="Ajouter une pièce jointe">
+                            <i class="bi bi-paperclip"></i>
+                        </label>
+                        <button type="submit" class="btn btn-mint">
+                            <i class="bi bi-send"></i> Envoyer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-scroll vers le dernier message
+    const chatBody = document.querySelector('.card-body');
+    chatBody.scrollTop = chatBody.scrollHeight;
+</script>
+{% endblock %}

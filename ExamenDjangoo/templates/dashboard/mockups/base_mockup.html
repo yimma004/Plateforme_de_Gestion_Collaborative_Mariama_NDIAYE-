@@ -1,0 +1,139 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Mockup - ESMT{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f7f1e8;
+            --surface: #efe4d6;
+            --card: #fbf7f1;
+            --brown-900: #4a3426;
+            --brown-700: #6d4f3a;
+            --brown-500: #8f6a4f;
+            --beige-500: #d8c3a5;
+            --beige-300: #eadfcf;
+            --blue-esmt: #007bff;
+            --success: #28a745;
+            --gold: #ffd700;
+            --danger: #dc3545;
+            --radius: 12px;
+            --soft-shadow: 8px 8px 18px rgba(109, 79, 58, 0.12), -8px -8px 18px rgba(255, 255, 255, 0.7);
+            --inset-shadow: inset 4px 4px 10px rgba(109, 79, 58, 0.09), inset -4px -4px 10px rgba(255, 255, 255, 0.8);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: Inter, Roboto, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: radial-gradient(circle at 10% 10%, #fdf8f2 0%, var(--bg) 50%, #f3e9dd 100%);
+            color: var(--brown-900);
+        }
+
+        .gallery-shell {
+            padding: 16px;
+            overflow: auto;
+        }
+
+        .mockup-frame {
+            width: 1920px;
+            height: 1080px;
+            border-radius: 18px;
+            background: var(--surface);
+            box-shadow: 0 20px 60px rgba(63, 39, 26, 0.25);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .glass {
+            border-radius: var(--radius);
+            background: var(--card);
+            box-shadow: var(--soft-shadow);
+            border: 1px solid rgba(109, 79, 58, 0.08);
+        }
+
+        .logo {
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            color: var(--brown-900);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-mark {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(145deg, var(--beige-500), #f9f0e4);
+            box-shadow: var(--soft-shadow);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--blue-esmt);
+            font-weight: 700;
+        }
+
+        .search-box {
+            background: var(--card);
+            border: 1px solid rgba(109, 79, 58, 0.12);
+            border-radius: 12px;
+            padding: 10px 14px;
+            min-width: 320px;
+            color: var(--brown-700);
+        }
+
+        .pill {
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-role-prof {
+            background: #f4e0a3;
+            color: #7f5f00;
+        }
+
+        .badge-role-student {
+            background: #d4e7ff;
+            color: #0d4e96;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <div class="gallery-shell">
+        <div class="mockup-frame">
+            {% block mockup %}{% endblock %}
+        </div>
+    </div>
+</body>
+
+</html>
+

@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Connexion - ESMT{% endblock %}
+
+{% block auth_content %}
+<style>
+    html,
+    body {
+        height: auto !important;
+        min-height: auto !important;
+        background: radial-gradient(circle at 12% 10%, rgba(255, 216, 234, 0.45), transparent 35%), radial-gradient(circle at 85% 12%, rgba(183, 173, 182, 0.34), transparent 30%), linear-gradient(130deg, #8f2d56 0%, #bfa7b3 48%, #2f2f39 100%) !important;
+    }
+
+    .auth-shell {
+        min-height: auto;
+        padding: 1rem;
+        display: grid;
+        place-items: center;
+        background:
+            radial-gradient(circle at 12% 10%, rgba(255, 216, 234, 0.45), transparent 35%),
+            radial-gradient(circle at 85% 12%, rgba(183, 173, 182, 0.34), transparent 30%),
+            linear-gradient(130deg, #8f2d56 0%, #bfa7b3 48%, #2f2f39 100%);
+    }
+
+    .auth-stage {
+        width: min(900px, 100%);
+        min-height: 420px;
+        border-radius: 28px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        box-shadow: 0 32px 70px rgba(27, 18, 24, 0.32);
+        display: grid;
+        grid-template-columns: 1.08fr 0.92fr;
+        background:
+            linear-gradient(rgba(51, 42, 49, 0.33), rgba(51, 42, 49, 0.33)),
+            radial-gradient(circle at 25% 32%, rgba(255, 219, 236, 0.2), transparent 36%),
+            linear-gradient(150deg, #6b4456 0%, #a18f99 55%, #43424c 100%);
+    }
+
+    .auth-left {
+        padding: 2rem 2rem;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .auth-logo {
+        font-size: 1.8rem;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.5rem;
+        line-height: 1;
+    }
+
+    .auth-heading {
+        font-size: clamp(1.65rem, 4vw, 2.2rem);
+        font-weight: 800;
+        line-height: 0.95;
+        margin: 0.2rem 0 0.6rem;
+        text-transform: uppercase;
+    }
+
+    .auth-sub {
+        font-size: 1rem;
+        max-width: 400px;
+        margin-bottom: 0.5rem;
+        color: rgba(255, 255, 255, 0.95);
+    }
+
+    .auth-text {
+        font-size: 0.9rem;
+        max-width: 400px;
+        color: rgba(255, 255, 255, 0.86);
+        margin-bottom: 0;
+    }
+
+    .auth-right {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+    }
+
+    .auth-card {
+        width: min(380px, 100%);
+        border-radius: 20px;
+        padding: 1.5rem 1.5rem;
+        background: rgba(230, 223, 229, 0.34);
+        border: 1px solid rgba(255, 255, 255, 0.36);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 24px 48px rgba(36, 25, 32, 0.22);
+        color: #2f2230;
+    }
+
+    .auth-brand {
+        text-align: center;
+        margin-bottom: 0.95rem;
+    }
+
+    .auth-brand img {
+        height: 46px;
+        width: auto;
+        border-radius: 6px;
+        background: #fff;
+        padding: 2px 4px;
+    }
+
+    .auth-label {
+        display: block;
+        font-size: 0.95rem;
+        margin-bottom: 0.35rem;
+        color: #3b313a;
+        font-weight: 600;
+    }
+
+    .auth-input {
+        width: 100%;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        background: rgba(255, 255, 255, 0.72);
+        border-radius: 10px;
+        padding: 0.68rem 0.85rem;
+        font-size: 0.95rem;
+        color: #2e2430;
+        outline: none;
+    }
+
+    .auth-input:focus {
+        border-color: rgba(143, 45, 86, 0.72);
+        box-shadow: 0 0 0 0.2rem rgba(143, 45, 86, 0.2);
+    }
+
+    .auth-btn {
+        width: 100%;
+        border: none;
+        border-radius: 10px;
+        margin-top: 0.5rem;
+        padding: 0.78rem 1rem;
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.97rem;
+        background: linear-gradient(180deg, #a3456e 0%, #7e2b4f 100%);
+        box-shadow: 0 12px 24px rgba(126, 43, 79, 0.32);
+    }
+
+    .auth-sep {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        color: #4f424d;
+        margin: 1rem 0 0.8rem;
+        font-size: 0.9rem;
+    }
+
+    .auth-sep::before,
+    .auth-sep::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: rgba(99, 88, 96, 0.4);
+    }
+
+    .auth-foot {
+        text-align: center;
+        margin-top: 0.7rem;
+        color: #3c323c;
+    }
+
+    .auth-foot a {
+        color: #6e2041;
+        font-weight: 700;
+    }
+
+    @media (max-width: 980px) {
+        .auth-stage {
+            grid-template-columns: 1fr;
+            min-height: auto;
+        }
+
+        .auth-left {
+            padding: 2.2rem 1.5rem 1.3rem;
+        }
+
+        .auth-right {
+            padding: 0 1rem 1.4rem;
+        }
+    }
+</style>
+
+<div class="auth-shell">
+    <div class="auth-stage">
+        <section class="auth-left">
+            <div class="auth-logo">ESMT</div>
+            <h1 class="auth-heading">Explore<br>HORIZONS</h1>
+            <p class="auth-sub">Votre espace collaboratif projets et taches.</p>
+            <p class="auth-text">Connectez-vous pour suivre vos taches, vos projets et votre progression.</p>
+        </section>
+
+        <section class="auth-right">
+            <div class="auth-card">
+                <div class="auth-brand">
+                    <img src="{% static 'img/esmt-logo.jpg' %}" alt="Logo ESMT" onerror="this.onerror=null;this.src='{% static 'img/esmt-logo.svg' %}';">
+                </div>
+
+                {% if form.errors %}
+                <div class="alert alert-danger py-2" style="font-size:0.85rem;">
+                    Identifiants incorrects. Veuillez reessayer.
+                </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="auth-label">Nom d'utilisateur</label>
+                        <input type="text" name="username" class="auth-input" value="{{ form.username.value|default:'' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="auth-label">Mot de passe</label>
+                        <input type="password" name="password" class="auth-input" required>
+                    </div>
+                    <button type="submit" class="auth-btn">SE CONNECTER</button>
+                </form>
+
+                <div class="auth-sep">ou</div>
+
+                <p class="auth-foot mb-0">
+                    Nouveau  <a href="{% url 'accounts:register' %}">Creer un compte</a>
+                </p>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

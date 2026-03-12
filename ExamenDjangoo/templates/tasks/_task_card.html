@@ -1,0 +1,46 @@
+<!-- Task Card Partial -->
+<div class="task-card card p-3">
+    <div class="d-flex justify-content-between align-items-start mb-2">
+        <div class="task-title">{{ task.title }}</div>
+        <div class="d-flex gap-1">
+            {% if task.project.creator == request.user or task.assigned_to == request.user %}
+            <a href="{% url 'tasks:update' task.pk %}" class="btn btn-link btn-sm p-0 text-muted">
+                <i class="bi bi-pencil" style="font-size:0.8rem;"></i>
+            </a>
+            {% endif %}
+            {% if task.project.creator == request.user %}
+            <a href="{% url 'tasks:delete' task.pk %}" class="btn btn-link btn-sm p-0 text-danger">
+                <i class="bi bi-trash" style="font-size:0.8rem;"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% if task.description %}
+    <div class="task-desc">{{ task.description|truncatechars:60 }}</div>
+    {% endif %}
+    <div class="d-flex align-items-center justify-content-between mt-2 flex-wrap gap-1">
+        <span class="badge-deadline {% if task.is_overdue %}badge-overdue{% else %}badge-ok{% endif %}">
+            <i class="bi bi-calendar3 me-1"></i>{{ task.deadline|date:"d M" }}
+        </span>
+        {% if task.assigned_to %}
+        <span style="font-size:0.72rem;color:var(--text-muted);">
+            {% if task.assigned_to.is_teacher %}
+            <i class="bi bi-mortarboard text-warning"></i>
+            {% else %}
+            <i class="bi bi-person-badge text-primary"></i>
+            {% endif %}
+            {{ task.assigned_to.get_full_name|default:task.assigned_to.username|truncatechars:15 }}
+        </span>
+        {% endif %}
+    </div>
+    <!-- Quick status update -->
+    <form method="post" action="{% url 'tasks:update_status' task.pk %}" class="mt-2">
+        {% csrf_token %}
+        <select name="status" class="form-select form-select-sm" onchange="this.form.submit()"
+            style="font-size:0.75rem;">
+            <option value="todo" {% if task.status == 'todo' %}selected{% endif %}>À faire</option>
+            <option value="inprogress" {% if task.status == 'inprogress' %}selected{% endif %}>En cours</option>
+            <option value="done" {% if task.status == 'done' %}selected{% endif %}>Terminé</option>
+        </select>
+    </form>
+</div>

@@ -1,0 +1,27 @@
+﻿{% extends "dashboard/mockups/base_mockup.html" %}
+{% block title %}ESMT - Mockups{% endblock %}
+
+{% block mockup %}
+<div class="h-100 p-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="logo fs-4">
+            <span class="logo-mark">E</span>
+            ESMT - Set de Mockups
+        </div>
+        <span class="pill badge-role-prof">Style Marron/Beige - 2026</span>
+    </div>
+    <div class="glass p-4">
+        <h2 class="mb-3">Pages disponibles</h2>
+        <div class="row g-3">
+            <div class="col-md-4"><a class="btn btn-light w-100 text-start" href="{% url 'dashboard:mockup_login' %}">1. Login / Inscription</a></div>
+            <div class="col-md-4"><a class="btn btn-light w-100 text-start" href="{% url 'dashboard:mockup_profile' %}">2. Gestion Profil</a></div>
+            <div class="col-md-4"><a class="btn btn-light w-100 text-start" href="{% url 'dashboard:mockup_dashboard' %}">3. Dashboard Principal</a></div>
+            <div class="col-md-4"><a class="btn btn-light w-100 text-start" href="{% url 'dashboard:mockup_project_detail' %}">4. Projet DÃ©tail</a></div>
+            <div class="col-md-4"><a class="btn btn-light w-100 text-start" href="{% url 'dashboard:mockup_stats' %}">5. Stats Professeur</a></div>
+            <div class="col-md-4"><a class="btn btn-light w-100 text-start" href="{% url 'dashboard:mockup_mobile' %}">6. Dashboard Mobile</a></div>
+        </div>
+        <p class="mt-4 mb-0 text-muted">Utilisez la capture Ã©cran navigateur en 1920x1080 pour exporter chaque mockup, puis importez-les dans Figma.</p>
+    </div>
+</div>
+{% endblock %}
+

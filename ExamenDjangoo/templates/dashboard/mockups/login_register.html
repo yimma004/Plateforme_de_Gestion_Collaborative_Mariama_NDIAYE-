@@ -1,0 +1,66 @@
+﻿{% extends "dashboard/mockups/base_mockup.html" %}
+{% block title %}Mockup 1 - Login/Inscription{% endblock %}
+{% block extra_css %}
+<style>
+    .auth-wrap {
+        height: 100%;
+        background: linear-gradient(140deg, #e8d9c7 0%, #f3ece2 45%, #d5c0aa 100%);
+        display: grid;
+        place-items: center;
+    }
+
+    .auth-card {
+        width: 520px;
+        padding: 36px;
+    }
+
+    .auth-input,
+    .auth-select {
+        border-radius: 12px;
+        border: 1px solid rgba(109, 79, 58, 0.18);
+        background: #fffdf9;
+    }
+
+    .btn-auth {
+        border-radius: 12px;
+        background: linear-gradient(120deg, #6d4f3a, #8f6a4f);
+        color: #fff;
+        border: 0;
+        padding: 12px;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+{% block mockup %}
+<section class="auth-wrap">
+    <div class="glass auth-card fade-in">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div class="logo"><span class="logo-mark">E</span>ESMT</div>
+            <span class="pill badge-role-student">Ã‰ducatif Pro</span>
+        </div>
+        <h3 class="mb-1">Connexion / Inscription</h3>
+        <p class="text-muted mb-4">Collaboration projets et tÃ¢ches - ESMT Dakar, 2026.</p>
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input class="form-control auth-input" placeholder="nom@esmt.sn">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Mot de passe</label>
+            <input type="password" class="form-control auth-input" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">RÃ´le</label>
+            <select class="form-select auth-select">
+                <option>Ã‰tudiant</option>
+                <option>Professeur</option>
+            </select>
+        </div>
+        <button class="btn btn-auth w-100">S'inscrire / Se connecter</button>
+        <div class="d-flex justify-content-between mt-3">
+            <a href="#" class="text-decoration-none" style="color:#6d4f3a;">Mot de passe oubliÃ©</a>
+            <a href="#" class="text-decoration-none" style="color:#007bff;">CrÃ©er un compte</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

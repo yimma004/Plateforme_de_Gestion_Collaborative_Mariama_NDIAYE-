@@ -1,0 +1,78 @@
+{% extends "dashboard/mockups/base_mockup.html" %}
+{% block title %}Mockup 6 - Mobile Dashboard{% endblock %}
+{% block extra_css %}
+<style>
+    .stage {
+        height: 100%;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(180deg, #f3e8db, #e9dbc9);
+    }
+
+    .phone {
+        width: 420px;
+        height: 900px;
+        border-radius: 32px;
+        background: #f8f2ea;
+        box-shadow: 0 24px 60px rgba(75, 52, 37, 0.3);
+        border: 8px solid #2c1e16;
+        overflow: hidden;
+    }
+
+    .top {
+        padding: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: sticky;
+        top: 0;
+        background: #f8f2ea;
+    }
+
+    .body {
+        padding: 0 12px 14px;
+        height: calc(100% - 72px);
+        overflow: auto;
+    }
+
+    .stack {
+        background: #fffdf9;
+        border-radius: 12px;
+        padding: 10px;
+        margin-bottom: 10px;
+        box-shadow: var(--soft-shadow);
+    }
+</style>
+{% endblock %}
+{% block mockup %}
+<div class="stage">
+    <div class="phone">
+        <div class="top">
+            <button class="btn btn-sm glass"><i class="bi bi-list"></i></button>
+            <div class="logo"><span class="logo-mark">E</span>ESMT</div>
+            <button class="btn btn-sm glass position-relative"><i class="bi bi-bell"></i><span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">2</span></button>
+        </div>
+        <div class="body">
+            <input class="search-box w-100 mb-2" placeholder="Recherche globale...">
+            <div class="stack">
+                <small>Jauge Prime</small>
+                <div class="progress mb-1"><div class="progress-bar bg-success" style="width:90%"></div></div>
+                <div class="small">90% - Prime : 30K</div>
+            </div>
+            <div class="stack">
+                <h6>À faire</h6>
+                <div class="small">Préparer soutenance - Statut : À faire</div>
+            </div>
+            <div class="stack">
+                <h6>En cours</h6>
+                <div class="small">API Notes - assigné Étudiant</div>
+            </div>
+            <div class="stack">
+                <h6>Terminé</h6>
+                <div class="small">Projet Capstone - Statut : Terminé</div>
+                <div class="pill mt-1" style="background:#fff1c2;">Prime : 100K</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

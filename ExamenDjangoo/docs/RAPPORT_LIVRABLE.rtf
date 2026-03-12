@@ -1,0 +1,127 @@
+﻿{\rtf1\ansi\deff0
+{\fonttbl{\f0 Calibri;}}
+\fs24
+\b RAPPORT DE PROJET\b0\par
+Application de Gestion des Taches Collaboratives - ESMT\par
+\par
+\b Etudiant(e)\b0  : [A completer]\par
+\b Classe\b0  : [A completer]\par
+\b Encadrant\b0  : [A completer]\par
+\b Annee academique\b0  : 2025-2026\par
+\b Date\b0  : [A completer]\par
+\par
+\b Resume\b0\par
+Ce projet presente une application web de gestion collaborative des projets et des taches pour les enseignants et etudiants de l'ESMT. L'application permet la creation de projets, l'ajout de taches, l'assignation, le suivi de progression, l'analyse statistique trimestrielle/annuelle et l'evaluation des primes des enseignants.\par
+\par
+\b 1. Contexte et objectifs\b0\par
+Le besoin principal est de centraliser la gestion des projets et taches dans un cadre collaboratif avec deux roles : Etudiant et Professeur.\par
+\par
+Objectifs realises :\par
+- Gestion utilisateurs (inscription, connexion, profil)\par
+- Gestion projets (creer, modifier, supprimer)\par
+- Gestion taches (titre, description, date limite, statut, assignation)\par
+- Permissions par role\par
+- Dashboard + filtres\par
+- Statistiques trimestrielles et annuelles\par
+- Evaluation des primes (30K et 100K)\par
+\par
+\b 2. Specifications techniques\b0\par
+- Backend : Django\par
+- API : Django REST Framework\par
+- Auth API : JWT (SimpleJWT)\par
+- CORS : django-cors-headers\par
+- Base de donnees : SQLite\par
+- Frontend : Django Templates (HTML/CSS/JS)\par
+\par
+\b 3. Instructions de configuration et lancement (exigence 2.a)\b0\par
+\b 3.1 Prerequis\b0\par
+- Python 3.12+\par
+- Git\par
+\par
+\b 3.2 Installation\b0\par
+git clone <LIEN_DU_DEPOT>\par
+cd <DOSSIER_DU_PROJET>\par
+py -m venv .venv\par
+.venv\Scripts\activate\par
+pip install -r requirements.txt\par
+\par
+\b 3.3 Base de donnees et seed\b0\par
+py manage.py migrate\par
+py manage.py seed_demo\par
+\par
+\b 3.4 Lancement\b0\par
+py manage.py runserver\par
+\par
+Acces : http://127.0.0.1:8000/\par
+\par
+\b 3.5 Comptes de demonstration\b0\par
+Mot de passe commun : Demo12345!\par
+- prof.ndiaye\par
+- prof.ba\par
+- etu.mariama\par
+- etu.ousmane\par
+- etu.awa\par
+\par
+\b 3.6 Tests\b0\par
+py manage.py test\par
+\par
+\b 4. Modeles de donnees (exigence 2.b)\b0\par
+\b 4.1 CustomUser (accounts)\b0\par
+- role (student/teacher), avatar, bio\par
+\par
+\b 4.2 Project (projects)\b0\par
+- name, description, creator, members\par
+\par
+\b 4.3 ProjectMember (projects)\b0\par
+- relation projet-utilisateur\par
+\par
+\b 4.4 Task (tasks)\b0\par
+- title, description, deadline, status, project, assigned_to, created_by, completed_at\par
+\par
+\b 5. Routes API disponibles (exigence 2.b)\b0\par
+Base API : /api/\par
+\par
+\b Auth\b0\par
+- POST /api/auth/register/\par
+- POST /api/auth/token/\par
+- POST /api/auth/token/refresh/\par
+- GET /api/auth/me/\par
+\par
+\b Utilisateurs\b0\par
+- GET /api/users/?role=teacher|student\par
+\par
+\b Projets\b0\par
+- GET /api/projects/\par
+- POST /api/projects/\par
+- GET /api/projects/<id>/\par
+- PUT/PATCH /api/projects/<id>/\par
+- DELETE /api/projects/<id>/\par
+\par
+\b Taches\b0\par
+- GET /api/tasks/\par
+- POST /api/tasks/\par
+- GET /api/tasks/<id>/\par
+- PUT/PATCH /api/tasks/<id>/\par
+- DELETE /api/tasks/<id>/\par
+\par
+\b Statistiques\b0\par
+- GET /api/statistics/?year=2026\par
+\par
+\b 6. Captures d'ecran a inserer\b0\par
+[Inserer Capture 1 : Inscription]\par
+[Inserer Capture 2 : Connexion]\par
+[Inserer Capture 3 : Profil]\par
+[Inserer Capture 4 : Liste des projets]\par
+[Inserer Capture 5 : Detail projet]\par
+[Inserer Capture 6 : Ajout tache]\par
+[Inserer Capture 7 : Dashboard]\par
+[Inserer Capture 8 : Statistiques]\par
+[Inserer Capture 9 : Evaluation des primes]\par
+\par
+\b 7. Conclusion\b0\par
+Le projet couvre les exigences du cahier des charges : gestion utilisateurs/projets/taches, permissions par role, statistiques, evaluation de primes, API JWT et tests.\par
+\par
+\b Annexe - Lien depot\b0\par
+[A inserer]\par
+}
+

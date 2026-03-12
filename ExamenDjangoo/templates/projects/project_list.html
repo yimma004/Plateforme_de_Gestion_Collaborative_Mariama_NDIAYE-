@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Mes Projets - ESMT{% endblock %}
+{% block nav_projects %}active{% endblock %}
+{% block page_title %}Mes Projets{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'projects:create' %}" class="btn btn-sm btn-mint rounded-pill">
+    <i class="bi bi-plus-lg me-1"></i> Nouveau Projet
+</a>
+{% endblock %}
+
+{% block content %}
+{% if projects %}
+<div class="row g-3">
+    {% for project in projects %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 p-0">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-start justify-content-between mb-3">
+                    <div style="width:46px;height:46px;background:var(--mint-light);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="bi bi-folder2-open text-success fs-5"></i>
+                    </div>
+                    {% if project.creator_id == request.user.id %}
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-light rounded-circle" data-bs-toggle="dropdown">
+                            <i class="bi bi-three-dots-vertical"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                            <li><a class="dropdown-item" href="{% url 'projects:update' project.pk %}"><i class="bi bi-pencil me-2 text-muted"></i>Modifier</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{% url 'projects:delete' project.pk %}"><i class="bi bi-trash me-2"></i>Supprimer</a></li>
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <h5 class="fw-700 mb-1" style="font-size:1rem;">{{ project.name }}</h5>
+                <p class="text-muted mb-3" style="font-size:0.82rem;">{{ project.description|truncatechars:80|default:"Aucune description" }}</p>
+
+                {% with total=project.total_tasks done=project.done_tasks %}
+                <div class="d-flex justify-content-between mb-1" style="font-size:0.75rem;color:var(--text-muted);">
+                    <span>Progression</span>
+                    <span>{{ done }}/{{ total }}</span>
+                </div>
+                <div class="progress mb-3" style="height:6px;border-radius:3px;">
+                    <div class="progress-bar bg-success" style="width:{% if total > 0 %}{% widthratio done total 100 %}{% else %}0{% endif %}%"></div>
+                </div>
+                {% endwith %}
+
+                <div class="d-flex align-items-center justify-content-between">
+                    <div style="font-size:0.78rem;color:var(--text-muted);">
+                        <i class="bi bi-people me-1"></i>{{ project.members.count }} membre{{ project.members.count|pluralize }}
+                        · <i class="bi bi-list-check me-1"></i>{{ project.tasks.count }} tache{{ project.tasks.count|pluralize }}
+                    </div>
+                    <span class="badge {% if project.creator_id == request.user.id %}bg-success{% else %}bg-secondary{% endif %} rounded-pill" style="font-size:0.68rem;">
+                        {% if project.creator_id == request.user.id %}Createur{% else %}Membre{% endif %}
+                    </span>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-top-0 pt-0 pb-3 px-4">
+                <a href="{% url 'projects:detail' project.pk %}" class="btn btn-sm btn-mint w-100">
+                    <i class="bi bi-arrow-right me-1"></i> Voir le projet
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <div style="width:80px;height:80px;background:var(--mint-light);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+        <i class="bi bi-folder2 text-success" style="font-size:2rem;"></i>
+    </div>
+    <h5 class="fw-600 text-muted">Aucun projet pour l'instant</h5>
+    <p class="text-muted mb-3" style="font-size:0.9rem;">Creez votre premier projet pour commencer a collaborer.</p>
+    <a href="{% url 'projects:create' %}" class="btn btn-mint px-4">
+        <i class="bi bi-plus-lg me-2"></i>Creer un projet
+    </a>
+</div>
+{% endif %}
+{% endblock %}
+

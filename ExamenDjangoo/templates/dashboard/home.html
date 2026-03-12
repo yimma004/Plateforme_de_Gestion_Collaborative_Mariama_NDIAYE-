@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+{% block title %}Tableau de bord - ESMT{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'projects:create' %}" class="btn btn-sm btn-mint rounded-pill">
+    <i class="bi bi-plus-lg me-1"></i> Nouveau Projet
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="stat-label">Total Tâches</div>
+                    <div class="stat-value">{{ total_tasks }}</div>
+                </div>
+                <div
+                    style="width:42px;height:42px;background:var(--mint-light);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                    <i class="bi bi-list-check text-success fs-5"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="stat-label">Mes Projets</div>
+                    <div class="stat-value">{{ projects.count }}</div>
+                </div>
+                <div
+                    style="width:42px;height:42px;background:#e7f3ff;border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                    <i class="bi bi-folder2-open text-primary fs-5"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="stat-label">Taux Complétion</div>
+                    <div
+                        class="stat-value {% if completion_rate >= 90 %}text-success{% elif completion_rate >= 50 %}text-warning{% else %}text-danger{% endif %}">
+                        {{ completion_rate }}%
+                    </div>
+                </div>
+                <div
+                    style="width:42px;height:42px;background:var(--mint-light);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                    <i class="bi bi-graph-up-arrow text-success fs-5"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="stat-label">En retard</div>
+                    <div class="stat-value {% if overdue_count > 0 %}text-danger{% else %}text-success{% endif %}">
+                        {{ overdue_count }}
+                    </div>
+                </div>
+                <div
+                    style="width:42px;height:42px;background:#ffeaea;border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                    <i class="bi bi-exclamation-triangle text-danger fs-5"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if prime_data and user.is_teacher %}
+<!-- Prime Banner for Teachers -->
+<div class="card mb-4 border-0"
+    style="background:linear-gradient(135deg,#1f1f24,#4f2a3d); color:#fff; border-radius:var(--border-radius);">
+    <div class="card-body py-3 px-4 d-flex align-items-center justify-content-between gap-3 flex-wrap">
+        <div>
+            <div style="font-size:0.78rem;opacity:0.7;text-transform:uppercase;letter-spacing:1px;">Évaluation Prime —
+                Année en cours</div>
+            <div style="font-size:1.5rem;font-weight:700;margin-top:0.15rem;">
+                {{ prime_data.on_time }}/{{ prime_data.total }} tâches dans les délais
+                <span class="ms-2" style="font-size:1rem;opacity:0.9;">({{ prime_data.percentage }}%)</span>
+            </div>
+        </div>
+        <div class="text-center">
+            {% if prime_data.prime == 100000 %}
+            <div class="badge prime-100k px-3 py-2" style="font-size:1.1rem;">
+                <i class="bi bi-trophy-fill me-1"></i> Prime : 100 000 FCFA
+            </div>
+            {% elif prime_data.prime == 30000 %}
+            <div class="badge prime-30k px-3 py-2" style="font-size:1.1rem;">
+                <i class="bi bi-award-fill me-1"></i> Prime : 30 000 FCFA
+            </div>
+            {% else %}
+            <div class="badge prime-none px-3 py-2" style="font-size:0.9rem;">
+                <i class="bi bi-dash-circle me-1"></i> Non éligible (< 90%) </div>
+                    {% endif %}
+                    <a href="{% url 'dashboard:prime' %}" class="d-block mt-1"
+                        style="font-size:0.75rem;color:var(--mint);">
+                        Voir l'évaluation complète →
+                    </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Filters -->
+    <div class="card mb-3 p-3">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label mb-1" style="font-size:0.78rem;font-weight:600;">🔍 Recherche</label>
+                <input type="text" name="search" class="form-control form-control-sm" placeholder="Titre ou description..." value="{{ search_query }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label mb-1" style="font-size:0.78rem;font-weight:600;">Statut</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">Tous</option>
+                    <option value="todo" {% if status_filter == 'todo' %}selected{% endif %}>À faire</option>
+                    <option value="inprogress" {% if status_filter == 'inprogress' %}selected{% endif %}>En cours</option>
+                    <option value="done" {% if status_filter == 'done' %}selected{% endif %}>Terminé</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label mb-1" style="font-size:0.78rem;font-weight:600;">Projet</label>
+                <select name="project" class="form-select form-select-sm">
+                    <option value="">Tous</option>
+                    {% for p in all_projects %}
+                    <option value="{{ p.id }}" {% if project_filter == p.id|stringformat:"s" %}selected{% endif %}>{{
+                        p.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-auto">
+                <button type="submit" class="btn btn-sm btn-mint">
+                    <i class="bi bi-search me-1"></i>Filtrer
+                </button>
+                <a href="{% url 'dashboard:home' %}" class="btn btn-sm btn-light">
+                    <i class="bi bi-x-circle me-1"></i>Réinitialiser
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Kanban Board -->
+    <div class="row g-3">
+        <!-- À Faire -->
+        <div class="col-md-4">
+            <div class="kanban-col col-todo border">
+                <div class="kanban-col-header">
+                    <span><i class="bi bi-circle me-2"></i>À Faire</span>
+                    <span class="badge bg-secondary rounded-pill">{{ todo_tasks.count }}</span>
+                </div>
+                <div class="kanban-col-body">
+                    {% for task in todo_tasks %}
+                    {% include 'tasks/_task_card.html' %}
+                    {% empty %}
+                    <p class="text-muted text-center py-3" style="font-size:0.8rem;">Aucune tâche</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <!-- En Cours -->
+        <div class="col-md-4">
+            <div class="kanban-col col-inprogress border">
+                <div class="kanban-col-header">
+                    <span><i class="bi bi-arrow-repeat me-2"></i>En Cours</span>
+                    <span class="badge bg-primary rounded-pill">{{ inprogress_tasks.count }}</span>
+                </div>
+                <div class="kanban-col-body">
+                    {% for task in inprogress_tasks %}
+                    {% include 'tasks/_task_card.html' %}
+                    {% empty %}
+                    <p class="text-muted text-center py-3" style="font-size:0.8rem;">Aucune tâche</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <!-- Terminé -->
+        <div class="col-md-4">
+            <div class="kanban-col col-done border">
+                <div class="kanban-col-header">
+                    <span><i class="bi bi-check-circle me-2"></i>Terminé</span>
+                    <span class="badge bg-success rounded-pill">{{ done_tasks.count }}</span>
+                </div>
+                <div class="kanban-col-body">
+                    {% for task in done_tasks %}
+                    {% include 'tasks/_task_card.html' %}
+                    {% empty %}
+                    <p class="text-muted text-center py-3" style="font-size:0.8rem;">Aucune tâche</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Projects Quick Access -->
+    {% if projects %}
+    <div class="mt-4">
+        <h6 class="fw-700 mb-3"><i class="bi bi-folder2 me-2 text-muted"></i>Mes Projets récents</h6>
+        <div class="row g-3">
+            {% for project in projects|slice:":3" %}
+            <div class="col-md-4">
+                <a href="{% url 'projects:detail' project.pk %}" class="text-decoration-none">
+                    <div class="card p-3 h-100" style="transition:transform 0.2s;"
+                        onmouseenter="this.style.transform='translateY(-3px)'"
+                        onmouseleave="this.style.transform='translateY(0)'">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <div
+                                style="width:36px;height:36px;background:var(--mint-light);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                                <i class="bi bi-folder2 text-success"></i>
+                            </div>
+                            <div>
+                                <div class="fw-600" style="font-size:0.9rem;color:var(--text-dark);">{{ project.name }}
+                                </div>
+                                <div style="font-size:0.72rem;color:var(--text-muted);">{{ project.tasks.count }} tâches
+                                </div>
+                            </div>
+                        </div>
+                        <div class="progress" style="height:6px;border-radius:3px;">
+                            <div class="progress-bar bg-success"
+                                style="width:{% if project.total_tasks > 0 %}{% widthratio project.done_tasks project.total_tasks 100 %}{% else %}0{% endif %}%">
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    {% endblock %}
+

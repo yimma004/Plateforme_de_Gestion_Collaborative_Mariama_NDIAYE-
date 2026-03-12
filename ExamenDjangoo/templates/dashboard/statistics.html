@@ -1,0 +1,138 @@
+﻿{% extends 'base.html' %}
+{% block title %}Statistiques {{ year }} - ESMT{% endblock %}
+{% block nav_stats %}active{% endblock %}
+{% block page_title %}Statistiques{% endblock %}
+
+{% block content %}
+<div class="card p-3 mb-4">
+    <form method="get" class="d-flex align-items-center gap-3">
+        <label class="fw-semibold mb-0" style="font-size:0.85rem;">Annee :</label>
+        <select name="year" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
+            {% for y in years %}
+            <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+            {% endfor %}
+        </select>
+        <span class="text-muted" style="font-size:0.82rem;">Stats de <strong>{{ request.user.get_full_name|default:request.user.username }}</strong></span>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card p-4 h-100">
+            <h6 class="fw-bold mb-3"><i class="bi bi-pie-chart me-2 text-muted"></i>Taches par statut</h6>
+            <canvas id="pieChart" style="max-height:220px;"></canvas>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card p-4 h-100">
+            <h6 class="fw-bold mb-3"><i class="bi bi-bar-chart me-2 text-muted"></i>Trimestriel {{ year }}</h6>
+            <canvas id="quarterChart" style="max-height:220px;"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="card p-4 mb-4">
+    <h6 class="fw-bold mb-3"><i class="bi bi-graph-up me-2 text-muted"></i>Progression annuelle {{ year }}</h6>
+    <canvas id="monthChart" style="max-height:200px;"></canvas>
+</div>
+
+<div class="card p-0">
+    <div class="p-3 border-bottom">
+        <h6 class="fw-bold mb-0"><i class="bi bi-table me-2 text-muted"></i>Detail trimestriel</h6>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-esmt mb-0">
+            <thead>
+                <tr>
+                    <th>Trimestre</th>
+                    <th>Total</th>
+                    <th>Terminees</th>
+                    <th>Dans delais</th>
+                    <th>Taux</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for q in quarterly_data %}
+                <tr>
+                    <td><strong>{{ q.quarter }}</strong></td>
+                    <td>{{ q.total }}</td>
+                    <td>{{ q.done }}</td>
+                    <td>{{ q.on_time }}</td>
+                    <td>{% if q.total > 0 %}{% widthratio q.done q.total 100 %}%{% else %}0%{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const qLabels = [{% for q in quarterly_data %}"{{ q.quarter }}"{% if not forloop.last %}, {% endif %}{% endfor %}];
+const qTotal = [{% for q in quarterly_data %}{{ q.total }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+const qDone = [{% for q in quarterly_data %}{{ q.done }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+const qOnTime = [{% for q in quarterly_data %}{{ q.on_time }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+
+const mLabels = [{% for m in monthly_data %}"{{ m.month }}"{% if not forloop.last %}, {% endif %}{% endfor %}];
+const mTotal = [{% for m in monthly_data %}{{ m.total }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+const mDone = [{% for m in monthly_data %}{{ m.done }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+
+new Chart(document.getElementById('pieChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['A faire', 'En cours', 'Terminees'],
+        datasets: [{
+            data: [{{ status_data.todo }}, {{ status_data.inprogress }}, {{ status_data.done }}],
+            backgroundColor: ['#d8d8df', '#8f2d56', '#2f8f57'],
+            borderWidth: 0
+        }]
+    },
+    options: { plugins: { legend: { display: false } }, cutout: '70%' }
+});
+
+new Chart(document.getElementById('quarterChart'), {
+    type: 'bar',
+    data: {
+        labels: qLabels,
+        datasets: [
+            { label: 'Total', data: qTotal, backgroundColor: '#e6dce1', borderRadius: 6 },
+            { label: 'Terminees', data: qDone, backgroundColor: '#b54d78', borderRadius: 6 },
+            { label: 'Dans delais', data: qOnTime, backgroundColor: '#2f8f57', borderRadius: 6 }
+        ]
+    },
+    options: {
+        plugins: { legend: { position: 'top', labels: { font: { size: 11 } } } },
+        scales: { y: { beginAtZero: true, grid: { color: '#f0f0f0' } }, x: { grid: { display: false } } }
+    }
+});
+
+new Chart(document.getElementById('monthChart'), {
+    type: 'line',
+    data: {
+        labels: mLabels,
+        datasets: [
+            {
+                label: 'Total taches',
+                data: mTotal,
+                borderColor: '#8f2d56',
+                backgroundColor: 'rgba(143,45,86,0.08)',
+                tension: 0.4, fill: true, pointRadius: 4
+            },
+            {
+                label: 'Terminees',
+                data: mDone,
+                borderColor: '#2f8f57',
+                backgroundColor: 'rgba(47,143,87,0.08)',
+                tension: 0.4, fill: true, pointRadius: 4
+            }
+        ]
+    },
+    options: {
+        plugins: { legend: { position: 'top', labels: { font: { size: 11 } } } },
+        scales: { y: { beginAtZero: true, grid: { color: '#f0f0f0' } }, x: { grid: { display: false } } }
+    }
+});
+</script>
+{% endblock %}
+

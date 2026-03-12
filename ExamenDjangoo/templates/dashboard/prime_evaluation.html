@@ -1,0 +1,102 @@
+﻿{% extends 'base.html' %}
+{% block title %}Evaluation des primes {{ year }} - ESMT{% endblock %}
+{% block nav_prime %}active{% endblock %}
+{% block page_title %}Evaluation des primes{% endblock %}
+
+{% block content %}
+<div class="card p-3 mb-4">
+    <form method="get" class="d-flex align-items-center gap-3 flex-wrap">
+        <label class="fw-semibold mb-0" style="font-size:0.85rem;">Annee :</label>
+        <select name="year" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
+            {% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}
+        </select>
+        <label class="fw-semibold mb-0" style="font-size:0.85rem;">Trimestre :</label>
+        <select name="quarter" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
+            <option value="">Annuel</option>
+            <option value="1" {% if quarter == '1' %}selected{% endif %}>T1</option>
+            <option value="2" {% if quarter == '2' %}selected{% endif %}>T2</option>
+            <option value="3" {% if quarter == '3' %}selected{% endif %}>T3</option>
+            <option value="4" {% if quarter == '4' %}selected{% endif %}>T4</option>
+        </select>
+    </form>
+</div>
+
+<div class="card mb-4 border-0" style="background:#f8edf2;">
+    <div class="card-body py-3 px-4 d-flex align-items-center gap-2 flex-wrap">
+        <strong>Regles :</strong>
+        <span class="badge prime-100k px-2 py-1">100% dans delais -> 100 000 FCFA</span>
+        <span class="badge prime-30k px-2 py-1">>= 90% dans delais -> 30 000 FCFA</span>
+        <span class="badge prime-none px-2 py-1">< 90% -> non eligible</span>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card" style="background:linear-gradient(135deg,#1f1f24,#4f2a3d);color:#fff;">
+            <div class="stat-label" style="color:rgba(255,255,255,0.72);">Budget total</div>
+            <div class="stat-value" style="color:#f0c987;">{{ total_prime_budget|floatformat:0 }} FCFA</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-label">Eligibles 100K</div>
+            <div class="stat-value text-warning">{{ count_100k }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-label">Eligibles 30K</div>
+            <div class="stat-value" style="color:var(--mint);">{{ count_30k }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-label">Total professeurs</div>
+            <div class="stat-value">{{ evaluations|length }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card p-0">
+    <div class="p-3 border-bottom">
+        <h6 class="fw-bold mb-0"><i class="bi bi-trophy me-2 text-warning"></i>Tableau d'evaluation</h6>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-esmt mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Professeur</th>
+                    <th>Total</th>
+                    <th>Dans delais</th>
+                    <th>%</th>
+                    <th>Prime</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for eval in evaluations %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ eval.teacher.get_full_name|default:eval.teacher.username }}</td>
+                    <td>{{ eval.total }}</td>
+                    <td>{{ eval.on_time }}/{{ eval.total }}</td>
+                    <td>{{ eval.percentage }}%</td>
+                    <td>
+                        {% if eval.prime == 100000 %}
+                        <span class="badge prime-100k px-3 py-2">100 000 FCFA</span>
+                        {% elif eval.prime == 30000 %}
+                        <span class="badge prime-30k px-3 py-2">30 000 FCFA</span>
+                        {% else %}
+                        <span class="badge prime-none px-3 py-2">Non eligible</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center py-4 text-muted">Aucun professeur enregistre.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
