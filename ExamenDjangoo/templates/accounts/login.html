@@ -200,9 +200,11 @@
         <section class="auth-right">
             <div class="auth-card">
                 <div class="auth-brand">
-                    {# CORRECTIF : onerror=null avant de changer src pour éviter la boucle infinie #}
-                    <img src="{% static 'img/esmt-logo.jpg' %}" alt="Logo ESMT"
-                         onerror="this.onerror=null; this.src='{% static 'img/esmt-logo.svg' %}';">
+                    {# CORRECTIF SonarQube : pas d'event listener inline sur un élément non-interactif #}
+                    {# Le fallback est géré par le script en bas de page #}
+                    <img id="esmt-logo"
+                         src="{% static 'img/esmt-logo.jpg' %}"
+                         alt="Logo ESMT">
                 </div>
 
                 {% if form.errors %}
@@ -248,4 +250,15 @@
         </section>
     </div>
 </div>
+
+<script>
+    (function () {
+        var logo = document.getElementById('esmt-logo');
+        if (!logo) return;
+        logo.addEventListener('error', function handler() {
+            logo.removeEventListener('error', handler);
+            logo.src = "{% static 'img/esmt-logo.svg' %}";
+        });
+    })();
+</script>
 {% endblock %}
