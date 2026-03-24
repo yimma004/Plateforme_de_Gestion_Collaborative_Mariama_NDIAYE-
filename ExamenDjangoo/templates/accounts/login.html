@@ -141,6 +141,7 @@
         font-size: 0.97rem;
         background: linear-gradient(180deg, #a3456e 0%, #7e2b4f 100%);
         box-shadow: 0 12px 24px rgba(126, 43, 79, 0.32);
+        cursor: pointer;
     }
 
     .auth-sep {
@@ -192,39 +193,56 @@
         <section class="auth-left">
             <div class="auth-logo">ESMT</div>
             <h1 class="auth-heading">Explore<br>HORIZONS</h1>
-            <p class="auth-sub">Votre espace collaboratif projets et taches.</p>
-            <p class="auth-text">Connectez-vous pour suivre vos taches, vos projets et votre progression.</p>
+            <p class="auth-sub">Votre espace collaboratif projets et tâches.</p>
+            <p class="auth-text">Connectez-vous pour suivre vos tâches, vos projets et votre progression.</p>
         </section>
 
         <section class="auth-right">
             <div class="auth-card">
                 <div class="auth-brand">
-                    <img src="{% static 'img/esmt-logo.jpg' %}" alt="Logo ESMT" onerror="this.onerror=null;this.src='{% static 'img/esmt-logo.svg' %}';">
+                    {# CORRECTIF : onerror=null avant de changer src pour éviter la boucle infinie #}
+                    <img src="{% static 'img/esmt-logo.jpg' %}" alt="Logo ESMT"
+                         onerror="this.onerror=null; this.src='{% static 'img/esmt-logo.svg' %}';">
                 </div>
 
                 {% if form.errors %}
                 <div class="alert alert-danger py-2" style="font-size:0.85rem;">
-                    Identifiants incorrects. Veuillez reessayer.
+                    Identifiants incorrects. Veuillez réessayer.
                 </div>
                 {% endif %}
 
-                <form method="post">
+                {# CORRECTIF : action explicite sur le formulaire #}
+                <form method="post" action="{% url 'accounts:login' %}">
                     {% csrf_token %}
                     <div class="mb-3">
-                        <label class="auth-label">Nom d'utilisateur</label>
-                        <input type="text" name="username" class="auth-input" value="{{ form.username.value|default:'' }}" required>
+                        <label class="auth-label" for="id_username">Nom d'utilisateur</label>
+                        {# CORRECTIF : autocomplete="username" + id pour le label #}
+                        <input type="text"
+                               id="id_username"
+                               name="username"
+                               class="auth-input"
+                               value="{{ form.username.value|default:'' }}"
+                               autocomplete="username"
+                               required>
                     </div>
                     <div class="mb-3">
-                        <label class="auth-label">Mot de passe</label>
-                        <input type="password" name="password" class="auth-input" required>
+                        <label class="auth-label" for="id_password">Mot de passe</label>
+                        {# CORRECTIF : autocomplete="current-password" + id pour le label #}
+                        <input type="password"
+                               id="id_password"
+                               name="password"
+                               class="auth-input"
+                               autocomplete="current-password"
+                               required>
                     </div>
                     <button type="submit" class="auth-btn">SE CONNECTER</button>
                 </form>
 
                 <div class="auth-sep">ou</div>
 
+                {# CORRECTIF : phrase complète et un seul espace #}
                 <p class="auth-foot mb-0">
-                    Nouveau  <a href="{% url 'accounts:register' %}">Creer un compte</a>
+                    Nouveau sur ESMT ? <a href="{% url 'accounts:register' %}">Créer un compte</a>
                 </p>
             </div>
         </section>
